@@ -6,12 +6,10 @@ The project is a small monorepo with a separately built browser client and HTTP 
 
 ```text
 wifi-billing/
-├── client/                 React + TypeScript + Vite
-├── server/                 Node.js + Express + TypeScript
-├── docs/
-│   ├── architecture/       Architecture and phase notes
-│   └── design/             Brand board, sitemap, and wireframes
-└── README.md               Workspace-level setup and phase status
+├── client/                 React + TypeScript + Vite and design handoff
+├── server/                 Node.js + Express + TypeScript API
+├── .gitignore
+└── README.md               Workspace layout and phase status
 ```
 
 The client owns presentation, accessible forms, and customer/admin navigation. The API will own authentication, validation, persistence, payment verification, subscription validity, and integration orchestration. The browser must never be treated as proof of payment or source of subscription validity.
@@ -39,7 +37,7 @@ Payment callbacks must be verified server-side and processed idempotently before
 - Keep the existing Vite/React/TypeScript client in `client/`.
 - Initialize the API independently in `server/`, with its own scripts, strict TypeScript configuration, and health endpoint.
 - Use an API prefix (`/api`) from the beginning.
-- Keep phase-specific architecture and design handoffs in `docs/`.
+- Keep the client design handoff in `client/DESIGN-HANDOFF.md` and API architecture here.
 - Do not add business APIs, database models, payment logic, router commands, or production secrets in this phase.
 
 ## Local development

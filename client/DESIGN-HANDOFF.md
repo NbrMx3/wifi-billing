@@ -1,4 +1,4 @@
-# NetControl WiFi — Phase 1 Visual Spec
+# NetControl WiFi — Phase 2 Visual Handoff
 
 ## Brand board
 
@@ -136,6 +136,6 @@ NetControl WiFi
 - **Admin controls:** date range, search, filters, pagination, export, modal.
 - **Accessibility:** visible keyboard focus, semantic labels, dialog semantics, status announcements, reduced-motion support.
 
-## Phase 1 implementation boundary
+## Phase boundary
 
 This is the visual handoff for the design phase. Per the project phase plan, Phase 1 establishes architecture and initializes the project; the actual design system and captive portal are Phase 2 and wait for approval. Captive-portal package data is: Quick 30 — KSh 5 / 30 minutes; Starter 2H — KSh 10 / 2 hours; Standard 6H — KSh 15 / 6 hours; Half Day — KSh 19 / 12 hours; Daily — KSh 30 / 24 hours; Two Days — KSh 50 / 48 hours; Mini Week — KSh 120 / 4 days; Weekly — KSh 150 / 7 days; Monthly — KSh 600 / 30 days.
