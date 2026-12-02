@@ -1,0 +1,24 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model InternetPackage {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  name            String
+  priceKsh        Int      @map("price_ksh")
+  durationSeconds Int      @map("duration_seconds")
+  description     String
+  isActive        Boolean  @default(true) @map("is_active")
+  sortOrder       Int      @default(0) @map("sort_order")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive, sortOrder])
+  @@map("internet_packages")
+}
