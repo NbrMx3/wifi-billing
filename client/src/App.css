@@ -417,6 +417,55 @@
   gap: 12px;
 }
 
+.plan-skeleton {
+  min-height: 174px;
+  background: linear-gradient(100deg, #f1f5f9 35%, #e8eef7 50%, #f1f5f9 65%);
+  background-size: 220% 100%;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.catalog-error,
+.catalog-empty {
+  padding: 14px;
+  color: #7f1d1d;
+  background: #fff5f5;
+  border: 1px solid #f4d0d0;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.catalog-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.catalog-error button {
+  flex: 0 0 auto;
+  padding: 7px 10px;
+  color: #fff;
+  background: var(--blue);
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.catalog-empty {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  background: #f8fafc;
+  border-color: var(--border);
+}
+
+@keyframes shimmer {
+  to { background-position: -220% 0; }
+}
+
 .plan-card {
   position: relative;
   min-width: 0;
@@ -706,6 +755,12 @@
   transform: translateY(-1px);
 }
 
+.pay-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none;
+}
+
 .mpesa-mark,
 .dialog-mpesa {
   display: inline-flex;
@@ -860,6 +915,55 @@
 
 .dialog-copy strong {
   color: #34445a;
+  font-weight: 700;
+}
+
+.payment-error {
+  margin: 0 0 15px;
+  color: var(--red);
+  font-size: 11px;
+}
+
+.payment-status-banner {
+  position: sticky;
+  z-index: 4;
+  bottom: 12px;
+  width: min(100% - 32px, 600px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 auto 12px;
+  padding: 11px 13px;
+  color: #355444;
+  background: #f0fbf4;
+  border: 1px solid #d5f0df;
+  border-radius: 9px;
+  box-shadow: 0 8px 26px rgb(16 27 50 / 12%);
+  font-size: 11px;
+}
+
+.payment-status-pending {
+  color: #8a5a00;
+  background: #fff8e6;
+  border-color: #f3e3b4;
+}
+
+.payment-status-failed {
+  color: #9b1c1c;
+  background: #fff3f3;
+  border-color: #f2d0d0;
+}
+
+.payment-status-banner button {
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  color: var(--blue);
+  background: white;
+  border: 1px solid #d7e3fa;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 10px;
   font-weight: 700;
 }
 
@@ -1047,6 +1151,10 @@
 
   .plan-card {
     padding-inline: 13px;
+  }
+
+  .plan-skeleton {
+    min-height: 118px;
   }
 
   .checkout-section {

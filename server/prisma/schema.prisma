@@ -7,18 +7,123 @@ datasource db {
   provider = "postgresql"
 }
 
+enum PaymentStatus {
+  PENDING
+  VERIFYING
+  PAID
+  FAILED
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+enum SupportConversationStatus {
+  OPEN
+  CLOSED
+}
+
+enum SupportSender {
+  CUSTOMER
+  ADMIN
+}
+
 model InternetPackage {
-  id              String   @id @default(cuid())
-  slug            String   @unique
+  id              String         @id @default(cuid())
+  slug            String         @unique
   name            String
-  priceKsh        Int      @map("price_ksh")
-  durationSeconds Int      @map("duration_seconds")
+  priceKsh        Int            @map("price_ksh")
+  durationSeconds Int            @map("duration_seconds")
   description     String
-  isActive        Boolean  @default(true) @map("is_active")
-  sortOrder       Int      @default(0) @map("sort_order")
-  createdAt       DateTime @default(now()) @map("created_at")
-  updatedAt       DateTime @updatedAt @map("updated_at")
+  isActive        Boolean        @default(true) @map("is_active")
+  sortOrder       Int            @default(0) @map("sort_order")
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+  payments        Payment[]
+  subscriptions   Subscription[]
 
   @@index([isActive, sortOrder])
   @@map("internet_packages")
+}
+
+model Payment {
+  id                 String          @id @default(uuid())
+  internetPackageId  String          @map("internet_package_id")
+  internetPackage    InternetPackage @relation(fields: [internetPackageId], references: [id], onDelete: Restrict)
+  phoneNumber        String          @map("phone_number")
+  amountKsh          Int             @map("amount_ksh")
+  durationSeconds    Int             @map("duration_seconds")
+  status             PaymentStatus   @default(PENDING)
+  checkoutRequestId  String?         @unique @map("checkout_request_id")
+  merchantRequestId  String?         @map("merchant_request_id")
+  mpesaReceiptNumber String?         @unique @map("mpesa_receipt_number")
+  resultCode         String?         @map("result_code")
+  resultDescription  String?         @map("result_description")
+  subscription       Subscription?
+  createdAt          DateTime        @default(now()) @map("created_at")
+  updatedAt          DateTime        @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@index([phoneNumber, createdAt])
+  @@map("payments")
+}
+
+model Subscription {
+  id                String             @id @default(uuid())
+  internetPackageId String             @map("internet_package_id")
+  internetPackage   InternetPackage    @relation(fields: [internetPackageId], references: [id], onDelete: Restrict)
+  paymentId         String?            @unique @map("payment_id")
+  payment           Payment?           @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  phoneNumber       String             @map("phone_number")
+  status            SubscriptionStatus @default(ACTIVE)
+  startsAt          DateTime           @default(now()) @map("starts_at")
+  expiresAt         DateTime           @map("expires_at")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+
+  @@index([status, expiresAt])
+  @@index([phoneNumber, createdAt])
+  @@map("subscriptions")
+}
+
+model SupportConversation {
+  id            String                    @id @default(uuid())
+  ticketHash    String                    @unique @map("ticket_hash")
+  subject       String
+  status        SupportConversationStatus @default(OPEN)
+  messages      SupportMessage[]
+  createdAt     DateTime                  @default(now()) @map("created_at")
+  updatedAt     DateTime                  @updatedAt @map("updated_at")
+  lastMessageAt DateTime                  @default(now()) @map("last_message_at")
+
+  @@index([status, lastMessageAt])
+  @@map("support_conversations")
+}
+
+model SupportMessage {
+  id             String              @id @default(uuid())
+  conversationId String              @map("conversation_id")
+  conversation   SupportConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         SupportSender
+  body           String
+  createdAt      DateTime            @default(now()) @map("created_at")
+
+  @@index([conversationId, createdAt])
+  @@map("support_messages")
+}
+
+model SystemEvent {
+  id         String   @id @default(uuid())
+  actor      String
+  eventType  String   @map("event_type")
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  details    Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@map("system_events")
 }

@@ -1,10 +1,36 @@
 import express from 'express'
+import { recordEvent } from './events.js'
+import { createAdminToken, isAdminConfigured, verifyAdminCredentials } from './adminAuth.js'
+import adminRoutes from './adminRoutes.js'
 import { prisma } from './database.js'
+import paymentRoutes from './paymentRoutes.js'
+import supportRoutes from './supportRoutes.js'
 
 export function createApp() {
   const app = express()
+  const allowedOrigins = new Set(
+    (process.env.CLIENT_ORIGIN ?? 'http://localhost:5173,http://127.0.0.1:5173')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+  )
 
   app.disable('x-powered-by')
+  app.set('trust proxy', 1)
+  app.use((request, response, next) => {
+    const origin = request.header('origin')
+    if (origin && allowedOrigins.has(origin)) {
+      response.setHeader('Access-Control-Allow-Origin', origin)
+      response.setHeader('Vary', 'Origin')
+    }
+    response.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,OPTIONS')
+    response.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,X-Support-Ticket')
+    if (request.method === 'OPTIONS') {
+      response.sendStatus(204)
+      return
+    }
+    next()
+  })
   app.use(express.json({ limit: '1mb' }))
 
   app.get('/api/health', (_request, response) => {
@@ -29,6 +55,51 @@ export function createApp() {
     })
 
     response.status(200).json({ packages })
+  })
+
+  const loginAttempts = new Map<string, { count: number; resetAt: number }>()
+  app.post('/api/admin/login', async (request, response) => {
+    if (!isAdminConfigured() || !process.env.ADMIN_JWT_SECRET || process.env.ADMIN_JWT_SECRET.length < 32) {
+      response.status(503).json({ error: 'Admin access is not configured on the server.' })
+      return
+    }
+    const ip = request.ip ?? 'unknown'
+    const now = Date.now()
+    const attempt = loginAttempts.get(ip)
+    if (attempt && attempt.resetAt > now && attempt.count >= 5) {
+      response.status(429).json({ error: 'Too many sign-in attempts. Try again in 15 minutes.' })
+      return
+    }
+    if (!attempt || attempt.resetAt <= now) {
+      loginAttempts.set(ip, { count: 0, resetAt: now + 15 * 60 * 1000 })
+    }
+
+    const body = typeof request.body === 'object' && request.body !== null
+      ? request.body as { username?: unknown; password?: unknown }
+      : {}
+    if (typeof body.username !== 'string' || typeof body.password !== 'string'
+      || !verifyAdminCredentials(body.username, body.password)) {
+      const current = loginAttempts.get(ip)
+      if (current) current.count += 1
+      await recordEvent('UNKNOWN_ADMIN', 'admin.login_failed', 'admin')
+      response.status(401).json({ error: 'Username or password is incorrect.' })
+      return
+    }
+
+    loginAttempts.delete(ip)
+    const token = createAdminToken(body.username)
+    await recordEvent(body.username, 'admin.login_succeeded', 'admin')
+    response.json({ token, expiresIn: 28800 })
+  })
+
+  app.use('/api/admin', adminRoutes)
+  app.use('/api/payments', paymentRoutes)
+  app.use('/api/support', supportRoutes)
+
+  app.use((error: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
+    const errorName = error instanceof Error ? error.name : 'UnknownError'
+    console.error(`Unhandled API request error (${errorName}).`)
+    response.status(500).json({ error: 'The request could not be completed.' })
   })
 
   return app

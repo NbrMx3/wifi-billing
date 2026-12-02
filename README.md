@@ -4,7 +4,7 @@
 
 **Phase 2 — Customer captive portal.** The React/Vite client presents all nine packages with Kenyan phone validation and an explicitly simulated M-Pesa checkout. The Express API uses Prisma with Neon for the package catalog. Design handoff: `client/DESIGN-HANDOFF.md`; API architecture: `server/ARCHITECTURE.md`.
 
-The checkout is a UI prototype only: it does not contact Safaricom, verify payments, activate access, or create subscriptions. Admin pages and real payment/network integrations are later phases.
+M-Pesa STK Push is configured for Daraja sandbox by default. A payment remains pending until its callback is checked through STK Query; only then is a subscription created. Router access activation is not included. Admin and customer-support pages require the server-side environment variables documented in `server/.env.example`.
 
 ## Workspace layout
 
@@ -34,3 +34,12 @@ npm run dev
 ```
 
 The client runs the customer captive portal.
+
+## Deployment
+
+- **Vercel:** set the project root to `client`, build with `npm ci && npm run build`, publish `dist`, and set `VITE_API_URL` to the public Render API origin.
+- **Render:** set the service root to `server`, build with `npm ci && npm run build`, start with `npm start`, and use `/api/health` as the health check.
+- Configure `DATABASE_URL` (pooled), `DIRECT_URL` (unpooled), `CLIENT_ORIGIN`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and a random `ADMIN_JWT_SECRET` of at least 32 characters on Render. Configure the `MPESA_*` values from Daraja with `MPESA_ENV=sandbox` first; point `MPESA_CALLBACK_URL` to `https://<render-host>/api/payments/mpesa/callback`.
+- After the Render variables are set, apply the schema and starter packages once from the server environment with `npm run db:migrate` and `npm run db:seed`.
+
+Never commit database, Daraja, or admin credentials. Rotate any credentials previously pasted into chat. Production Daraja transactions require Safaricom approval and production credentials.
