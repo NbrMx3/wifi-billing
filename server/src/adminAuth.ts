@@ -29,7 +29,8 @@ export function verifyAdminCredentials(username: string, password: string) {
   const expectedUsername = process.env.ADMIN_USERNAME
   const expectedPassword = process.env.ADMIN_PASSWORD
   if (!expectedUsername || !expectedPassword) return false
-  return safeEqual(username, expectedUsername) && safeEqual(password, expectedPassword)
+  return safeEqual(username.trim().toLowerCase(), expectedUsername.trim().toLowerCase())
+    && safeEqual(password, expectedPassword)
 }
 
 export function createAdminToken(username: string) {

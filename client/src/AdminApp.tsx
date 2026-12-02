@@ -330,10 +330,27 @@ function AdminApp() {
           <h1>Sign in to your dashboard</h1>
           <p>Use the admin credentials configured in your server environment.</p>
           <label>Username
-            <input autoComplete="username" required value={username} onChange={(event) => setUsername(event.target.value)} />
+            <input
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              required
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+            />
           </label>
           <label>Password
-            <input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
+            <input
+              type="password"
+              autoComplete="current-password"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
           </label>
           {loginError && <p className="admin-error" role="alert">{loginError}</p>}
           <button className="admin-primary-button" type="submit">Sign in <ChevronRight size={17} /></button>
