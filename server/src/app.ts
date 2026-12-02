@@ -8,12 +8,12 @@ import supportRoutes from './supportRoutes.js'
 
 export function createApp() {
   const app = express()
-  const allowedOrigins = new Set(
-    (process.env.CLIENT_ORIGIN ?? 'http://localhost:5173,http://127.0.0.1:5173')
-      .split(',')
-      .map((origin) => origin.trim())
-      .filter(Boolean),
-  )
+  const defaultOrigins = ['http://localhost:5173', 'http://127.0.0.1:5173', 'https://wifi-billing-theta.vercel.app']
+  const configuredOrigins = (process.env.CLIENT_ORIGIN ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+  const allowedOrigins = new Set([...defaultOrigins, ...configuredOrigins])
 
   app.disable('x-powered-by')
   app.set('trust proxy', 1)
@@ -49,12 +49,24 @@ export function createApp() {
   })
 
   app.get('/api/packages', async (_request, response) => {
-    const packages = await prisma.internetPackage.findMany({
-      where: { isActive: true },
-      orderBy: { sortOrder: 'asc' },
-    })
-
-    response.status(200).json({ packages })
+    try {
+      const packages = await prisma.internetPackage.findMany({
+        where: { isActive: true },
+        orderBy: { sortOrder: 'asc' },
+      })
+      response.status(200).json({ packages })
+    } catch (error) {
+      const code = typeof error === 'object' && error !== null && 'code' in error
+        && typeof error.code === 'string'
+        ? error.code
+        : 'unknown'
+      console.error(`Package catalog query failed (${code}).`)
+      response.status(code === 'P2021' ? 503 : 500).json({
+        error: code === 'P2021'
+          ? 'The package catalog has not been migrated. Run db:migrate and db:seed on the API service.'
+          : 'The package catalog is temporarily unavailable.',
+      })
+    }
   })
 
   const loginAttempts = new Map<string, { count: number; resetAt: number }>()
