@@ -1,8 +1,22 @@
 const defaultApiUrl = import.meta.env.DEV
   ? 'http://localhost:4000'
   : 'https://wifi-billing-eeg3.onrender.com'
-const apiBaseUrl = (import.meta.env.VITE_API_URL || defaultApiUrl)
-  .replace(/\/+$/, '')
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim()
+
+function resolveApiBaseUrl() {
+  if (!configuredApiUrl) return defaultApiUrl
+  try {
+    const configuredOrigin = new URL(configuredApiUrl, window.location.origin).origin
+    if (import.meta.env.PROD && configuredOrigin === window.location.origin) {
+      return defaultApiUrl
+    }
+    return configuredApiUrl.replace(/\/+$/, '')
+  } catch {
+    return defaultApiUrl
+  }
+}
+
+const apiBaseUrl = resolveApiBaseUrl()
 
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PATCH'

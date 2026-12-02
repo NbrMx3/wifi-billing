@@ -37,7 +37,7 @@ The client runs the customer captive portal.
 
 ## Deployment
 
-- **Vercel:** set the project root to `client`, build with `npm ci && npm run build`, publish `dist`, and set `VITE_API_URL` to the public Render API origin.
+- **Vercel:** set the project root to `client`, build with `npm ci && npm run build`, publish `dist`, and set `VITE_API_URL` to the public Render API origin (not the Vercel frontend URL).
 - **Render:** set the service root to `server`, build with `npm ci && npm run build`, start with `npm start`, and use `/api/health` as the health check.
 - Configure `DATABASE_URL` (pooled), `DIRECT_URL` (unpooled), `CLIENT_ORIGIN`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and a random `ADMIN_JWT_SECRET` of at least 32 characters on Render. Configure the `MPESA_*` values from Daraja with `MPESA_ENV=sandbox` first; point `MPESA_CALLBACK_URL` to `https://<render-host>/api/payments/mpesa/callback`.
 - After the Render variables are set, apply the schema and starter packages once from the server environment with `npm run db:migrate` and `npm run db:seed`.
