@@ -138,4 +138,4 @@ NetControl WiFi
 
 ## Phase boundary
 
-This is the visual handoff for the design phase. Per the project phase plan, Phase 1 establishes architecture and initializes the project; the actual design system and captive portal are Phase 2 and wait for approval. Captive-portal package data is: Quick 30 — KSh 5 / 30 minutes; Starter 2H — KSh 10 / 2 hours; Standard 6H — KSh 15 / 6 hours; Half Day — KSh 19 / 12 hours; Daily — KSh 30 / 24 hours; Two Days — KSh 50 / 48 hours; Mini Week — KSh 120 / 4 days; Weekly — KSh 150 / 7 days; Monthly — KSh 600 / 30 days.
+The captive portal described here is implemented in Phase 2. Checkout is a clearly labelled frontend simulation only; verified payment and subscription activation require a future backend integration. Package data: Quick 30 — KSh 5 / 30 minutes; Starter 2H — KSh 10 / 2 hours; Standard 6H — KSh 15 / 6 hours; Half Day — KSh 19 / 12 hours; Daily — KSh 30 / 24 hours; Two Days — KSh 50 / 48 hours; Mini Week — KSh 120 / 4 days; Weekly — KSh 150 / 7 days; Monthly — KSh 600 / 30 days.
