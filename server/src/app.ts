@@ -1,4 +1,5 @@
 import express from 'express'
+import { createHmac } from 'node:crypto'
 import { recordEvent } from './events.js'
 import {
   createAdminToken,
@@ -75,22 +76,33 @@ export function createApp() {
     }
   })
 
-  const loginAttempts = new Map<string, { count: number; resetAt: number }>()
   app.post('/api/admin/login', async (request, response) => {
+    const jwtSecret = process.env.ADMIN_JWT_SECRET
     if (!isAdminConfigured() || !isAdminMfaConfigured()
-      || !process.env.ADMIN_JWT_SECRET || process.env.ADMIN_JWT_SECRET.length < 32) {
+      || !jwtSecret || jwtSecret.length < 32) {
       response.status(503).json({ error: 'Admin access and authenticator MFA are not configured on the server.' })
       return
     }
-    const ip = request.ip ?? 'unknown'
-    const now = Date.now()
-    const attempt = loginAttempts.get(ip)
-    if (attempt && attempt.resetAt > now && attempt.count >= 5) {
-      response.status(429).json({ error: 'Too many sign-in attempts. Try again in 15 minutes.' })
+    const ipHash = createHmac('sha256', jwtSecret)
+      .update(request.ip ?? 'unknown')
+      .digest('hex')
+    const now = new Date()
+    let attempt: Awaited<ReturnType<typeof prisma.adminLoginRateLimit.findUnique>>
+    try {
+      await prisma.adminLoginRateLimit.deleteMany({ where: { resetAt: { lte: now } } })
+      attempt = await prisma.adminLoginRateLimit.findUnique({ where: { ipHash } })
+    } catch (error) {
+      const errorName = error instanceof Error ? error.name : 'UnknownError'
+      console.error(`Admin login rate-limit lookup failed (${errorName}).`)
+      response.status(503).json({ error: 'Sign-in is temporarily unavailable.' })
       return
     }
-    if (!attempt || attempt.resetAt <= now) {
-      loginAttempts.set(ip, { count: 0, resetAt: now + 15 * 60 * 1000 })
+
+    if (attempt && attempt.attempts >= 5) {
+      const retryAfter = Math.max(1, Math.ceil((attempt.resetAt.getTime() - now.getTime()) / 1000))
+      response.setHeader('Retry-After', String(retryAfter))
+      response.status(429).json({ error: 'Too many sign-in attempts. Try again later.' })
+      return
     }
 
     const body = typeof request.body === 'object' && request.body !== null
@@ -100,17 +112,38 @@ export function createApp() {
       || typeof body.totpCode !== 'string'
       || !verifyAdminCredentials(body.username, body.password)
       || !verifyAdminTotp(body.totpCode)) {
-      const current = loginAttempts.get(ip)
-      if (current) current.count += 1
-      await recordEvent('UNKNOWN_ADMIN', 'admin.login_failed', 'admin')
+      try {
+        await prisma.adminLoginRateLimit.upsert({
+          where: { ipHash },
+          create: {
+            ipHash,
+            attempts: 1,
+            resetAt: new Date(now.getTime() + 15 * 60 * 1000),
+          },
+          update: { attempts: { increment: 1 } },
+        })
+        await recordEvent('UNKNOWN_ADMIN', 'admin.login_failed', 'admin')
+      } catch (error) {
+        const errorName = error instanceof Error ? error.name : 'UnknownError'
+        console.error(`Admin login failure could not be recorded (${errorName}).`)
+        response.status(503).json({ error: 'Sign-in is temporarily unavailable.' })
+        return
+      }
       response.status(401).json({ error: 'Username, password, or authenticator code is incorrect.' })
       return
     }
 
-    loginAttempts.delete(ip)
     const username = process.env.ADMIN_USERNAME?.trim() || body.username.trim()
+    try {
+      await prisma.adminLoginRateLimit.deleteMany({ where: { ipHash } })
+      await recordEvent(username, 'admin.login_succeeded', 'admin')
+    } catch (error) {
+      const errorName = error instanceof Error ? error.name : 'UnknownError'
+      console.error(`Admin login success could not be recorded (${errorName}).`)
+      response.status(503).json({ error: 'Sign-in is temporarily unavailable.' })
+      return
+    }
     const token = createAdminToken(username)
-    await recordEvent(username, 'admin.login_succeeded', 'admin')
     response.json({ token, expiresIn: 28800 })
   })
 
