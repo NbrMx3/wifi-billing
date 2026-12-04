@@ -120,11 +120,46 @@
 }
 
 .hero-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 310px;
   gap: 70px;
   align-items: center;
-  padding: 49px 0 45px;
+  margin: 25px 0;
+  padding: 36px 34px;
+  background:
+    radial-gradient(ellipse at 84% 20%, rgb(14 165 233 / 22%), transparent 25rem),
+    linear-gradient(125deg, #071426, #0d2342 55%, #091a31);
+  border: 1px solid rgb(37 99 235 / 13%);
+  border-radius: 22px;
+  box-shadow: 0 18px 42px rgb(16 27 50 / 12%);
+}
+
+.hero-section::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image:
+    linear-gradient(90deg, transparent 96%, rgb(56 189 248 / 28%) 97%, transparent 98%),
+    linear-gradient(0deg, transparent 96%, rgb(56 189 248 / 22%) 97%, transparent 98%),
+    radial-gradient(circle, rgb(125 211 252 / 74%) 1px, transparent 2px);
+  background-size: 72px 72px;
+  content: "";
+  opacity: 0.6;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse at 79% 45%, #000 0, transparent 70%);
+  mask-image: radial-gradient(ellipse at 79% 45%, #000 0, transparent 70%);
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-copy .eyebrow {
+  color: #7dd3fc;
 }
 
 .hero-copy {
@@ -179,7 +214,7 @@
 
 .hero-copy h1 {
   margin: 10px 0 13px;
-  color: var(--navy);
+  color: #f8fbff;
   font-size: clamp(38px, 4.7vw, 56px);
   font-weight: 780;
   letter-spacing: -2.7px;
@@ -187,13 +222,13 @@
 }
 
 .hero-copy h1 span {
-  color: var(--blue);
+  color: #7db2ff;
 }
 
 .hero-description {
   max-width: 480px;
   margin: 0;
-  color: #68778c;
+  color: #c1ccdc;
   font-size: 14px;
   line-height: 1.7;
 }
@@ -209,7 +244,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #536278;
+  color: #d3deed;
   font-size: 10px;
   font-weight: 600;
 }
@@ -224,7 +259,11 @@
   padding: 19px 20px 14px;
   overflow: hidden;
   color: white;
-  background: radial-gradient(ellipse at 82% 10%, rgb(54 105 205 / 32%), transparent 45%), var(--navy);
+  background:
+    radial-gradient(ellipse at 82% 10%, rgb(54 105 205 / 32%), transparent 45%),
+    linear-gradient(90deg, transparent 78%, rgb(56 189 248 / 12%) 78.3% 78.6%, transparent 78.9%),
+    linear-gradient(0deg, transparent 32%, rgb(56 189 248 / 10%) 32.3% 32.6%, transparent 32.9%),
+    var(--navy);
   border: 1px solid rgb(255 255 255 / 10%);
   border-radius: 17px;
   box-shadow: 0 15px 32px rgb(16 27 50 / 16%);
@@ -1133,7 +1172,7 @@
   .hero-section {
     grid-template-columns: minmax(0, 1fr) 260px;
     gap: 28px;
-    padding: 38px 0 36px;
+    padding: 30px 26px;
   }
 
   .hero-copy h1 {
@@ -1215,7 +1254,9 @@
   .hero-section {
     grid-template-columns: 1fr;
     gap: 21px;
-    padding: 29px 0 28px;
+    margin: 16px 0 21px;
+    padding: 23px 19px;
+    border-radius: 18px;
   }
 
   .network-pill {
