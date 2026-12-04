@@ -1,14 +1,36 @@
 .admin-login-page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   min-height: 100vh;
   display: grid;
   place-items: center;
   padding: 24px;
   background:
-    radial-gradient(circle at 12% 10%, rgb(37 99 235 / 9%), transparent 28%),
-    #f6f8fc;
+    radial-gradient(ellipse at 15% 18%, rgb(14 165 233 / 25%), transparent 32rem),
+    radial-gradient(ellipse at 84% 78%, rgb(37 99 235 / 22%), transparent 35rem),
+    linear-gradient(135deg, #071426, #0d2342 52%, #071326);
+}
+
+.admin-login-page::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image:
+    linear-gradient(90deg, transparent 97%, rgb(56 189 248 / 22%) 98%, transparent 100%),
+    linear-gradient(0deg, transparent 97%, rgb(56 189 248 / 16%) 98%, transparent 100%),
+    radial-gradient(circle, rgb(125 211 252 / 76%) 1px, transparent 1.8px);
+  background-size: 88px 88px;
+  content: "";
+  opacity: 0.55;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse at 76% 48%, #000 0, transparent 68%);
+  mask-image: radial-gradient(ellipse at 76% 48%, #000 0, transparent 68%);
 }
 
 .admin-login-card {
+  position: relative;
+  z-index: 1;
   width: min(100%, 430px);
   display: grid;
   gap: 14px;
