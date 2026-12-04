@@ -18,11 +18,22 @@ function asRecord(value: unknown): JsonRecord | null {
     : null
 }
 
-function configuration(): DarajaConfiguration {
-  const environment = process.env.MPESA_ENV ?? 'sandbox'
-  if (environment !== 'sandbox' && environment !== 'production') {
+export function resolveDarajaMode(
+  environment = process.env.MPESA_ENV,
+  liveEnabled = process.env.MPESA_LIVE_ENABLED,
+) {
+  const mode = environment ?? 'sandbox'
+  if (mode !== 'sandbox' && mode !== 'production') {
     throw new Error('MPESA_ENV must be either sandbox or production.')
   }
+  if (mode === 'production' && liveEnabled !== 'true') {
+    throw new Error('Live M-Pesa payments are disabled; set MPESA_LIVE_ENABLED=true only after approval and testing.')
+  }
+  return mode
+}
+
+function configuration(): DarajaConfiguration {
+  const environment = resolveDarajaMode()
 
   const consumerKey = process.env.MPESA_CONSUMER_KEY
   const consumerSecret = process.env.MPESA_CONSUMER_SECRET
