@@ -107,6 +107,7 @@ function AdminApp() {
   const [token, setToken] = useState('')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [totpCode, setTotpCode] = useState('')
   const [loginError, setLoginError] = useState('')
   const [activeTab, setActiveTab] = useState<AdminTab>('overview')
   const [loading, setLoading] = useState(false)
@@ -194,10 +195,11 @@ function AdminApp() {
     try {
       const result = await apiRequest<{ token: string }>('/admin/login', {
         method: 'POST',
-        body: { username, password },
+        body: { username, password, totpCode },
       })
       setToken(result.token)
       setPassword('')
+      setTotpCode('')
       await loadData(result.token)
     } catch (requestError) {
       setLoginError(requestError instanceof Error ? requestError.message : 'Sign-in failed.')
@@ -328,7 +330,7 @@ function AdminApp() {
           </a>
           <p className="admin-eyebrow">SECURE ADMINISTRATION</p>
           <h1>Sign in to your dashboard</h1>
-          <p>Use the admin credentials configured in your server environment.</p>
+          <p>Enter your admin credentials and the six-digit code from your authenticator app.</p>
           <label>Username
             <input
               autoComplete="username"
@@ -350,6 +352,18 @@ function AdminApp() {
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}
+            />
+          </label>
+          <label>Authenticator code
+            <input
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxLength={6}
+              placeholder="000000"
+              required
+              value={totpCode}
+              onChange={(event) => setTotpCode(event.target.value.replace(/\D/g, ''))}
             />
           </label>
           {loginError && <p className="admin-error" role="alert">{loginError}</p>}

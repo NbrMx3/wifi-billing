@@ -8,6 +8,7 @@
     "build": "prisma generate && tsc --project tsconfig.json",
     "start": "node dist/index.js",
     "typecheck": "tsc --project tsconfig.json --noEmit",
+    "test": "tsx --test test/adminAuth.test.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",

@@ -1,6 +1,12 @@
 import express from 'express'
 import { recordEvent } from './events.js'
-import { createAdminToken, isAdminConfigured, verifyAdminCredentials } from './adminAuth.js'
+import {
+  createAdminToken,
+  isAdminConfigured,
+  isAdminMfaConfigured,
+  verifyAdminCredentials,
+  verifyAdminTotp,
+} from './adminAuth.js'
 import adminRoutes from './adminRoutes.js'
 import { prisma } from './database.js'
 import paymentRoutes from './paymentRoutes.js'
@@ -71,8 +77,9 @@ export function createApp() {
 
   const loginAttempts = new Map<string, { count: number; resetAt: number }>()
   app.post('/api/admin/login', async (request, response) => {
-    if (!isAdminConfigured() || !process.env.ADMIN_JWT_SECRET || process.env.ADMIN_JWT_SECRET.length < 32) {
-      response.status(503).json({ error: 'Admin access is not configured on the server.' })
+    if (!isAdminConfigured() || !isAdminMfaConfigured()
+      || !process.env.ADMIN_JWT_SECRET || process.env.ADMIN_JWT_SECRET.length < 32) {
+      response.status(503).json({ error: 'Admin access and authenticator MFA are not configured on the server.' })
       return
     }
     const ip = request.ip ?? 'unknown'
@@ -87,20 +94,23 @@ export function createApp() {
     }
 
     const body = typeof request.body === 'object' && request.body !== null
-      ? request.body as { username?: unknown; password?: unknown }
+      ? request.body as { username?: unknown; password?: unknown; totpCode?: unknown }
       : {}
     if (typeof body.username !== 'string' || typeof body.password !== 'string'
-      || !verifyAdminCredentials(body.username, body.password)) {
+      || typeof body.totpCode !== 'string'
+      || !verifyAdminCredentials(body.username, body.password)
+      || !verifyAdminTotp(body.totpCode)) {
       const current = loginAttempts.get(ip)
       if (current) current.count += 1
       await recordEvent('UNKNOWN_ADMIN', 'admin.login_failed', 'admin')
-      response.status(401).json({ error: 'Username or password is incorrect.' })
+      response.status(401).json({ error: 'Username, password, or authenticator code is incorrect.' })
       return
     }
 
     loginAttempts.delete(ip)
-    const token = createAdminToken(body.username)
-    await recordEvent(body.username, 'admin.login_succeeded', 'admin')
+    const username = process.env.ADMIN_USERNAME?.trim() || body.username.trim()
+    const token = createAdminToken(username)
+    await recordEvent(username, 'admin.login_succeeded', 'admin')
     response.json({ token, expiresIn: 28800 })
   })
 
