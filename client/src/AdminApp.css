@@ -384,6 +384,11 @@
   cursor: wait;
 }
 
+.admin-text-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .spinning {
   animation: admin-spin 1s linear infinite;
 }
@@ -714,6 +719,18 @@
   border-radius: 7px;
 }
 
+.admin-payment-tools {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-payment-tools .admin-search {
+  min-width: 0;
+  flex: 1;
+}
+
 .admin-search input {
   width: 100%;
   height: 31px;
@@ -1023,6 +1040,10 @@
   }
 
   .admin-search {
+    width: 100%;
+  }
+
+  .admin-payment-tools {
     width: 100%;
   }
 

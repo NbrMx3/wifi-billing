@@ -6,6 +6,8 @@
 
 M-Pesa STK Push is configured for Daraja sandbox by default. A payment remains pending until its callback is checked through STK Query; only then is a subscription created. Router access activation is not included. Admin and customer-support pages require the server-side environment variables documented in `server/.env.example`.
 
+Verified payments can be printed as customer receipts. Admins can export the currently filtered payment ledger as CSV for reconciliation.
+
 ## Progressive web app
 
 The client can be installed as a PWA over HTTPS or localhost; the interface offers installation when supported and reports offline status. Its app shell and fonts are cached for offline loading, while package, payment, and support API requests still require a network connection and are not cached.

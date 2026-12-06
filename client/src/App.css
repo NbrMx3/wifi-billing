@@ -1140,6 +1140,37 @@
   margin-bottom: 19px;
 }
 
+.payment-receipt-brand {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  margin-top: 20px;
+  color: #64748b;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 1.2px;
+}
+
+.payment-receipt-brand img {
+  width: 38px;
+  height: 38px;
+  margin-bottom: 3px;
+}
+
+.payment-receipt-brand strong {
+  color: var(--navy);
+  font-size: 11px;
+  letter-spacing: 0.6px;
+}
+
+.payment-receipt-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
 .state-icon {
   width: 51px;
   height: 51px;
@@ -1161,6 +1192,10 @@
 .failed-icon {
   color: var(--red);
   background: #fff0f0;
+}
+
+.order-summary .receipt-id strong {
+  overflow-wrap: anywhere;
 }
 
 .simulation-controls {
@@ -1192,6 +1227,45 @@
 @keyframes dialog-in {
   from { opacity: 0; transform: translateY(8px) scale(0.99); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media print {
+  @page {
+    margin: 18mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .dialog-backdrop,
+  .payment-dialog,
+  .payment-dialog * {
+    visibility: visible !important;
+  }
+
+  .dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    display: block;
+    padding: 0;
+    background: #fff;
+    backdrop-filter: none;
+  }
+
+  .payment-dialog {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    animation: none;
+  }
+
+  .dialog-close,
+  .payment-receipt-actions {
+    display: none !important;
+  }
 }
 
 @media (max-width: 900px) {

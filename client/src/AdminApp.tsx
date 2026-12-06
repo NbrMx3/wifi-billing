@@ -7,6 +7,7 @@ import {
   ChevronRight,
   CircleDollarSign,
   Clock3,
+  Download,
   Headphones,
   LayoutDashboard,
   LogOut,
@@ -100,6 +101,12 @@ function localDateInput(date: string) {
   const value = new Date(date)
   value.setMinutes(value.getMinutes() - value.getTimezoneOffset())
   return value.toISOString().slice(0, 16)
+}
+
+function csvCell(value: string | number | null) {
+  const text = value === null ? '' : String(value)
+  const safeText = /^[\t\r ]*[=+\-@]/.test(text) ? `'${text}` : text
+  return `"${safeText.replace(/"/g, '""')}"`
 }
 
 function AdminApp() {
@@ -324,6 +331,31 @@ function AdminApp() {
   ))
   const activeConversation = conversations.find((item) => item.id === selectedConversation)
 
+  const exportFilteredPayments = () => {
+    const rows: Array<Array<string | number | null>> = [
+      ['Payment ID', 'Created at', 'Phone number', 'Package', 'Amount (KSh)', 'Status', 'M-Pesa receipt', 'Result'],
+      ...filteredPayments.map((payment) => [
+        payment.id,
+        payment.createdAt,
+        payment.phoneNumber,
+        payment.internetPackage.name,
+        payment.amountKsh,
+        payment.status,
+        payment.mpesaReceiptNumber,
+        payment.resultDescription,
+      ]),
+    ]
+    const csv = `\uFEFF${rows.map((row) => row.map(csvCell).join(',')).join('\r\n')}`
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `netcontrol-payments-${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.append(link)
+    link.click()
+    link.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 0)
+  }
+
   if (!token) {
     return (
       <main className="admin-login-page">
@@ -476,7 +508,28 @@ function AdminApp() {
 
           {activeTab === 'payments' && (
             <div className="admin-panel">
-              <div className="admin-panel-heading"><div><h2>Payment transactions</h2><p>{payments.length} recent payment requests</p></div><label className="admin-search"><Search size={15} /><input placeholder="Search phone, package, receipt…" value={search} onChange={(event) => setSearch(event.target.value)} /></label></div>
+              <div className="admin-panel-heading">
+                <div><h2>Payment transactions</h2><p>{payments.length} recent payment requests</p></div>
+                <div className="admin-payment-tools">
+                  <button
+                    className="admin-text-button"
+                    type="button"
+                    disabled={!filteredPayments.length}
+                    onClick={exportFilteredPayments}
+                  >
+                    <Download size={14} /> Export CSV ({filteredPayments.length})
+                  </button>
+                  <label className="admin-search">
+                    <Search size={15} />
+                    <input
+                      aria-label="Search payments"
+                      placeholder="Search phone, package, receipt…"
+                      value={search}
+                      onChange={(event) => setSearch(event.target.value)}
+                    />
+                  </label>
+                </div>
+              </div>
               <div className="admin-table-wrap"><table className="admin-table">
                 <thead><tr><th>Customer</th><th>Package</th><th>Amount</th><th>Status</th><th>M-Pesa receipt</th><th>Created</th></tr></thead>
                 <tbody>{filteredPayments.map((item) => (

@@ -8,6 +8,7 @@ import {
   Headphones,
   LockKeyhole,
   Phone,
+  Printer,
   RefreshCw,
   ShieldCheck,
   SignalHigh,
@@ -487,12 +488,22 @@ function App() {
                 <span className="demo-label">PAYMENT VERIFIED</span>
                 <h2 id="dialog-title">You’re all set</h2>
                 <p className="dialog-copy">KSh {payment?.amountKsh.toLocaleString('en-KE')} for {payment?.packageName} was verified.</p>
+                <div className="payment-receipt-brand">
+                  <img src="/pwa-icon.svg" alt="" />
+                  <span>NETCONTROL WIFI</span>
+                  <strong>PAYMENT RECEIPT</strong>
+                </div>
                 <div className="order-summary">
+                  <div className="receipt-id"><span>Payment ID</span><strong>{payment?.paymentId ?? paymentId}</strong></div>
                   {payment?.receipt && <div><span>M-Pesa reference</span><strong>{payment.receipt}</strong></div>}
                   {payment?.expiresAt && <div><span>Package expires</span><strong>{new Date(payment.expiresAt).toLocaleString()}</strong></div>}
+                  <div className="order-total"><span>Amount paid</span><strong>KSh {payment?.amountKsh.toLocaleString('en-KE') ?? selectedPlan.price.toLocaleString('en-KE')}</strong></div>
                 </div>
                 <p className="dialog-copy">Your subscription is recorded. If WiFi does not connect automatically, contact support.</p>
-                <button className="dialog-primary" type="button" onClick={closeDialog}>Done <Check size={16} /></button>
+                <div className="payment-receipt-actions">
+                  <button className="dialog-secondary" type="button" onClick={() => window.print()}><Printer size={15} /> Print receipt</button>
+                  <button className="dialog-primary" type="button" onClick={closeDialog}>Done <Check size={16} /></button>
+                </div>
               </div>
             )}
             {paymentStep === 'failed' && (
