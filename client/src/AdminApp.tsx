@@ -15,7 +15,6 @@ import {
   RefreshCw,
   Search,
   Send,
-  Shield,
   X,
 } from 'lucide-react'
 import { apiRequest } from './api'
@@ -325,7 +324,7 @@ function AdminApp() {
       <main className="admin-login-page">
         <form className="admin-login-card" onSubmit={(event) => void signIn(event)}>
           <a className="admin-login-brand" href="/">
-            <span className="admin-brand-icon"><Shield size={22} /></span>
+            <span className="admin-brand-icon"><img src="/pwa-icon.svg" alt="" /></span>
             <span>NetControl <strong>Admin</strong></span>
           </a>
           <p className="admin-eyebrow">SECURE ADMINISTRATION</p>
@@ -377,7 +376,7 @@ function AdminApp() {
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
-        <a className="admin-logo" href="/"><span className="admin-brand-icon"><Shield size={21} /></span><span>NetControl<strong>WiFi</strong></span></a>
+        <a className="admin-logo" href="/"><span className="admin-brand-icon"><img src="/pwa-icon.svg" alt="" /></span><span>NetControl<strong>WiFi</strong></span></a>
         <p className="admin-nav-label">WORKSPACE</p>
         <nav aria-label="Admin navigation">
           {navigation.map(({ id, label, icon: Icon }) => (

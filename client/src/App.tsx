@@ -244,7 +244,7 @@ function App() {
     <div className="portal">
       <header className="topbar">
         <a className="brand" href="/" aria-label="NetControl WiFi home">
-          <span className="brand-mark"><Wifi size={21} strokeWidth={2.2} /></span>
+          <span className="brand-mark"><img src="/pwa-icon.svg" alt="" /></span>
           <span className="brand-copy">
             <span className="brand-name">netcontrol<span>WiFi</span></span>
             <span className="brand-caption">INTERNET, MADE SIMPLE</span>
@@ -402,7 +402,7 @@ function App() {
       )}
 
       <footer className="footer">
-        <a className="footer-brand" href="/"><span className="footer-mark"><Wifi size={14} /></span> NetControl WiFi</a>
+        <a className="footer-brand" href="/"><span className="footer-mark"><img src="/pwa-icon.svg" alt="" /></span> NetControl WiFi</a>
         <span className="footer-slogan">Fast internet. Made simple.</span>
         <span className="footer-right"><a href="/admin">Admin</a><span className="footer-dot" /> © 2026</span>
       </footer>

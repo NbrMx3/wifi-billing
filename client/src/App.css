@@ -32,9 +32,13 @@
 .footer-mark {
   display: grid;
   place-items: center;
-  color: var(--white);
-  background: var(--blue);
-  box-shadow: 0 5px 13px rgb(37 99 235 / 20%);
+  overflow: hidden;
+}
+
+.brand-mark img,
+.footer-mark img {
+  width: 100%;
+  height: 100%;
 }
 
 .brand-mark {
