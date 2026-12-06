@@ -8,7 +8,7 @@ M-Pesa STK Push is configured for Daraja sandbox by default. A payment remains p
 
 ## Progressive web app
 
-The client can be installed as a PWA over HTTPS or localhost. Its static app shell is cached for offline loading; package, payment, and support API requests still require a network connection and are not cached.
+The client can be installed as a PWA over HTTPS or localhost; the interface offers installation when supported and reports offline status. Its app shell and fonts are cached for offline loading, while package, payment, and support API requests still require a network connection and are not cached.
 
 ## Workspace layout
 

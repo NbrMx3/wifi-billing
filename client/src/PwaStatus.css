@@ -1,0 +1,57 @@
+.pwa-status-stack {
+  position: fixed;
+  z-index: 1000;
+  top: 12px;
+  left: 50%;
+  width: min(460px, calc(100% - 24px));
+  display: grid;
+  gap: 8px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.pwa-status-message,
+.pwa-install-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 12px;
+  color: #fff;
+  background: #101b32;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 11px;
+  box-shadow: 0 8px 26px rgb(16 27 50 / 22%);
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: auto;
+}
+
+.pwa-status-message > svg {
+  flex: 0 0 auto;
+  color: #7dd3fc;
+}
+
+.pwa-status-message button {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 7px 11px;
+  color: #101b32;
+  background: #fff;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.pwa-install-error {
+  color: #fee2e2;
+  background: #7f1d1d;
+}
+
+@media (max-width: 480px) {
+  .pwa-status-message {
+    align-items: flex-start;
+  }
+}

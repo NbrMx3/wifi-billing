@@ -764,6 +764,16 @@
   overflow-y: auto;
 }
 
+.admin-conversation-list .admin-panel-heading {
+  align-items: stretch;
+  flex-direction: column;
+}
+
+.admin-conversation-list .admin-search {
+  width: 100%;
+  min-width: 0;
+}
+
 .conversation-item {
   width: 100%;
   display: grid;

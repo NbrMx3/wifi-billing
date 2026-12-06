@@ -454,6 +454,32 @@
   font-weight: 750;
 }
 
+.plan-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.plan-sort-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #768398;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.plan-sort-control select {
+  min-height: 31px;
+  padding: 0 8px;
+  color: #384860;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 10px;
+}
+
 .plan-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1341,6 +1367,22 @@
   .section-description {
     max-width: 280px;
     font-size: 10px;
+  }
+
+  .plan-controls {
+    align-items: flex-end;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .plan-sort-control {
+    font-size: 8px;
+  }
+
+  .plan-sort-control select {
+    min-height: 27px;
+    padding: 0 5px;
+    font-size: 8px;
   }
 
   .currency-badge {

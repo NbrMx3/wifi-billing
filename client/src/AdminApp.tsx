@@ -122,6 +122,7 @@ function AdminApp() {
   const [messages, setMessages] = useState<SupportMessage[]>([])
   const [reply, setReply] = useState('')
   const [search, setSearch] = useState('')
+  const [supportSearch, setSupportSearch] = useState('')
   const [editingPackage, setEditingPackage] = useState<PackageRecord | null>(null)
   const [packageForm, setPackageForm] = useState({
     name: '',
@@ -317,6 +318,10 @@ function AdminApp() {
     `${payment.phoneNumber} ${payment.internetPackage.name} ${payment.mpesaReceiptNumber ?? ''} ${payment.status}`
       .toLowerCase().includes(search.toLowerCase())
   ))
+  const filteredConversations = conversations.filter((conversation) => (
+    `${conversation.subject} ${conversation.messages.map((message) => message.body).join(' ')}`
+      .toLowerCase().includes(supportSearch.trim().toLowerCase())
+  ))
   const activeConversation = conversations.find((item) => item.id === selectedConversation)
 
   if (!token) {
@@ -496,15 +501,26 @@ function AdminApp() {
           {activeTab === 'support' && (
             <section className="admin-support-layout">
               <div className="admin-panel admin-conversation-list">
-                <div className="admin-panel-heading"><div><h2>Support inbox</h2><p>{conversations.length} conversations</p></div></div>
-                {conversations.map((conversation) => (
+                <div className="admin-panel-heading">
+                  <div><h2>Support inbox</h2><p>{filteredConversations.length} of {conversations.length} conversations</p></div>
+                  <label className="admin-search">
+                    <Search size={15} />
+                    <input
+                      aria-label="Search support conversations"
+                      placeholder="Search conversations…"
+                      value={supportSearch}
+                      onChange={(event) => setSupportSearch(event.target.value)}
+                    />
+                  </label>
+                </div>
+                {filteredConversations.map((conversation) => (
                   <button className={selectedConversation === conversation.id ? 'conversation-item selected' : 'conversation-item'} key={conversation.id} onClick={() => setSelectedConversation(conversation.id)}>
                     <span className="conversation-item-top"><strong>{conversation.subject}</strong><span className={`admin-status status-${conversation.status.toLowerCase()}`}>{conversation.status}</span></span>
                     <span className="conversation-preview">{conversation.messages[0]?.body ?? 'No messages'}</span>
                     <span className="conversation-meta">{conversation._count.messages} messages · {new Date(conversation.lastMessageAt).toLocaleString()}</span>
                   </button>
                 ))}
-                {!conversations.length && <EmptyState label="No support conversations yet." />}
+                {!filteredConversations.length && <EmptyState label={conversations.length ? 'No matching conversations.' : 'No support conversations yet.'} />}
               </div>
               <div className="admin-panel admin-conversation-thread">
                 {activeConversation ? (

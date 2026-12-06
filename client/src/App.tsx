@@ -8,6 +8,7 @@ import {
   Headphones,
   LockKeyhole,
   Phone,
+  RefreshCw,
   ShieldCheck,
   SignalHigh,
   Smartphone,
@@ -25,6 +26,7 @@ type InternetPlan = {
   slug: string
   name: string
   duration: string
+  durationSeconds: number
   price: number
   description: string
   popular: boolean
@@ -32,6 +34,7 @@ type InternetPlan = {
 }
 
 type PaymentStep = 'confirm' | 'processing' | 'pending' | 'success' | 'failed'
+type PlanSort = 'recommended' | 'price' | 'duration'
 type PackageResponse = {
   packages: Array<{
     id: string
@@ -96,6 +99,7 @@ function toPlan(data: PackageResponse['packages'][number]): InternetPlan {
     slug: data.slug,
     name: data.name,
     duration: formatDuration(data.durationSeconds),
+    durationSeconds: data.durationSeconds,
     price: data.priceKsh,
     description: data.description,
     popular: data.slug === 'daily',
@@ -108,6 +112,7 @@ function App() {
   const [plansLoading, setPlansLoading] = useState(true)
   const [plansError, setPlansError] = useState('')
   const [selectedPlanId, setSelectedPlanId] = useState('')
+  const [planSort, setPlanSort] = useState<PlanSort>('recommended')
   const [phone, setPhone] = useState('')
   const [phoneError, setPhoneError] = useState('')
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -115,8 +120,14 @@ function App() {
   const [paymentId, setPaymentId] = useState('')
   const [payment, setPayment] = useState<PaymentResponse | null>(null)
   const [paymentError, setPaymentError] = useState('')
+  const [paymentCheckVersion, setPaymentCheckVersion] = useState(0)
 
   const selectedPlan = plans.find((plan) => plan.id === selectedPlanId)
+  const sortedPlans = [...plans].sort((first, second) => {
+    if (planSort === 'price') return first.price - second.price || first.durationSeconds - second.durationSeconds
+    if (planSort === 'duration') return second.durationSeconds - first.durationSeconds || first.price - second.price
+    return 0
+  })
 
   const fetchPackages = () => apiRequest<PackageResponse>('/packages')
     .then((result) => result.packages.map(toPlan))
@@ -183,7 +194,7 @@ function App() {
       active = false
       window.clearInterval(interval)
     }
-  }, [paymentId, paymentStep])
+  }, [paymentId, paymentStep, paymentCheckVersion])
 
   const handlePurchase = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -305,7 +316,23 @@ function App() {
               <h2 id="plans-heading">Choose your internet package</h2>
               <p className="section-description">Simple pricing, no surprises. Pick the time that works for you.</p>
             </div>
-            <span className="currency-badge">Prices in <strong>KSh</strong></span>
+            <div className="plan-controls">
+              <label className="plan-sort-control">
+                Sort
+                <select
+                  value={planSort}
+                  onChange={(event) => {
+                    const value = event.currentTarget.value
+                    setPlanSort(value === 'price' || value === 'duration' ? value : 'recommended')
+                  }}
+                >
+                  <option value="recommended">Recommended</option>
+                  <option value="price">Lowest price</option>
+                  <option value="duration">Longest pass</option>
+                </select>
+              </label>
+              <span className="currency-badge">Prices in <strong>KSh</strong></span>
+            </div>
           </div>
 
           {plansError && (
@@ -318,7 +345,7 @@ function App() {
             ? <div className="plan-grid" aria-label="Loading packages">{Array.from({ length: 6 }, (_, index) => <div className="plan-skeleton" key={index} />)}</div>
             : (
               <div className="plan-grid" role="list" aria-label="Available WiFi packages">
-                {plans.map((plan) => {
+                {sortedPlans.map((plan) => {
                   const isSelected = selectedPlan?.id === plan.id
                   return (
                     <article className={`plan-card${isSelected ? ' selected' : ''}`} key={plan.id} role="listitem">
@@ -443,12 +470,15 @@ function App() {
               </div>
             )}
             {paymentStep === 'pending' && (
-              <div className="dialog-state">
+              <div className="dialog-state" aria-live="polite">
                 <span className="loading-ring" />
                 <span className="demo-label">PAYMENT PENDING</span>
                 <h2 id="dialog-title">Check your phone</h2>
                 <p className="dialog-copy">Enter your M-Pesa PIN on your phone to approve KSh {selectedPlan.price.toLocaleString('en-KE')}. Keep this window open while we verify the result.</p>
                 {paymentError && <p className="payment-error" role="alert">{paymentError}</p>}
+                <button className="dialog-secondary" type="button" onClick={() => setPaymentCheckVersion((version) => version + 1)}>
+                  <RefreshCw size={15} /> Check payment status now
+                </button>
               </div>
             )}
             {paymentStep === 'success' && (

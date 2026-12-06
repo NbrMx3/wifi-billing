@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Headphones, MessageCircle, Send, ShieldCheck } from 'lucide-react'
+import { Check, Copy, Headphones, MessageCircle, Send, ShieldCheck } from 'lucide-react'
 import { apiRequest } from './api'
 import './CustomerSupport.css'
 
@@ -37,6 +37,8 @@ export default function CustomerSupport() {
   const [messageBody, setMessageBody] = useState('')
   const [error, setError] = useState('')
   const [isSending, setIsSending] = useState(false)
+  const [ticketCopied, setTicketCopied] = useState(false)
+  const [copyError, setCopyError] = useState('')
 
   useEffect(() => {
     if (!ticket) return
@@ -97,6 +99,21 @@ export default function CustomerSupport() {
     setTicket(null)
     setMessages([])
     setError('')
+    setTicketCopied(false)
+    setCopyError('')
+  }
+
+  const copyTicketCode = async () => {
+    if (!ticket) return
+    setCopyError('')
+    try {
+      await navigator.clipboard.writeText(ticket.ticketCode)
+      setTicketCopied(true)
+    } catch (copyFailure) {
+      setCopyError(copyFailure instanceof Error
+        ? `Could not copy ticket code: ${copyFailure.message}`
+        : 'Could not copy the ticket code.')
+    }
   }
 
   return (
@@ -114,7 +131,12 @@ export default function CustomerSupport() {
         <div className="support-ticket-notice">
           <ShieldCheck size={17} />
           <span>Your private ticket code: <strong>{ticket.ticketCode}</strong>. Keep it safe to reopen this conversation.</span>
+          <button type="button" className="support-copy-ticket" onClick={() => void copyTicketCode()}>
+            {ticketCopied ? <Check size={13} /> : <Copy size={13} />}
+            {ticketCopied ? 'Copied' : 'Copy code'}
+          </button>
           <button type="button" onClick={startAnother}>New ticket</button>
+          {copyError && <span className="support-copy-error" role="alert">{copyError}</span>}
         </div>
       )}
 

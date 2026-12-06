@@ -67,6 +67,18 @@
   font-size: 10px;
 }
 
+.support-ticket-notice button.support-copy-ticket {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 0;
+}
+
+.support-copy-error {
+  flex-basis: 100%;
+  color: var(--red);
+}
+
 .support-messages {
   display: grid;
   gap: 9px;
